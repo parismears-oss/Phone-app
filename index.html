@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="An interactive, retro-inspired smartphone experience.">
+    <title>Burner Phone OS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+
+    <style>
+        /*
+        =====================================================================
+        CORE STYLES & LAYOUT
+        =====================================================================
+        */
+        :root {
+            /* --- Chrome Gray Theme (Default) --- */
+            --phone-bg: #B0B0B0;
+            --phone-body-bg: #C8C8C8;
+            --screen-bg: #cce2d4;
+            --screen-glow: rgba(170, 255, 180, 0.3);
+            --text-color: #2a3f2a;
+            --keypad-bg: #A0A0A0;
+            --key-bg: #707070;
+            --key-text: #FFFFFF;
+            --key-press-bg: #505050;
+            --status-icon-color: #2a3f2a;
+            --wallpaper: url('https://www.transparenttextures.com/patterns/az-subtle.png');
+            --icon-filter: none;
+            --accent-color: #4CAF50;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #222;
+            background-image: radial-gradient(circle, #444, #111);
+            font-family: 'VT323', monospace;
+            padding: 20px;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        .burner-phone {
+            width: 100%;
+            max-width: 380px;
+            height: 750px;
+            background: var(--phone-body-bg);
+            border: 4px solid #444;
+            border-radius: 40px;
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.3), 0 10px 35px rgba(0,0,0,0.6);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+            transition: all 0.4s ease;
+        }
+        
+        /*
+        =====================================================================
+        THEME DEFINITIONS
+        =====================================================================
+        */
+        .theme-night {
+            --phone-bg: #1a1a2e;
+            --phone-body-bg: #16213e;
+            --screen-bg: #0f3460;
+            --screen-glow: rgba(229, 82, 129, 0.4);
+            --text-color: #e94560;
+            --keypad-bg: #1a1a2e;
+            --key-bg: #0f3460;
+            --key-text: #e94560;
+            --key-press-bg: #16213e;
+            --status-icon-color: #e94560;
+            --wallpaper: url('https://www.transparenttextures.com/patterns/stardust.png');
+            --accent-color: #e94560;
+        }
+
+        .theme-galaxy {
+            --phone-bg: #4c007d;
+            --phone-body-bg: #1f0033;
+            --screen-bg: #000;
+            --screen-glow: rgba(180, 119, 255, 0.5);
+            --text-color: #f0f0f0;
+            --keypad-bg: #1f0033;
+            --key-bg: #4c007d;
+            --key-text: #fff;
+            --key-press-bg: #6b2c9e;
+            --status-icon-color: #fff;
+            --wallpaper: url('https://i.pinimg.com/originals/a1/59/83/a15983f43c83979852539e8334ac13c8.gif');
+            --icon-filter: invert(1);
+            --accent-color: #a020f0;
+        }
+
+        .theme-cassette {
+            --phone-bg: #6d5d4d;
+            --phone-body-bg: #8c7868;
+            --screen-bg: #e0d6c8;
+            --screen-glow: rgba(255, 230, 200, 0.3);
+            --text-color: #4d3d2d;
+            --keypad-bg: #5a4d3d;
+            --key-bg: #4a3d2d;
+            --key-text: #e0d6c8;
+            --key-press-bg: #3a2d1d;
+            --status-icon-color: #4d3d2d;
+            --wallpaper: url('https://www.transparenttextures.com/patterns/wood-pattern.png');
+            --accent-color: #c48a3d;
+        }
+
+
+        /*
+        =====================================================================
+        SCREEN & DISPLAY
+        =====================================================================
+        */
+        .screen-area {
+            flex-grow: 1;
+            background: var(--phone-bg);
+            margin: 20px 20px 10px 20px;
+            border-radius: 20px;
+            border: 2px solid rgba(0,0,0,0.2);
+            padding: 15px;
+            box-sizing: border-box;
+            position: relative;
+            display: flex;
+        }
+
+        .screen-inner {
+            width: 100%;
+            height: 100%;
+            background-color: var(--screen-bg);
+            background-image: var(--wallpaper);
+            background-size: cover;
+            background-position: center;
+            box-shadow: inset 0 0 20px var(--screen-glow);
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+            padding: 25px 5px 5px 5px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            transition: background-image 0.5s ease;
+        }
+        
+        .app-screen {
+            display: none;
+            width: 100%;
+            height: 100%;
+            flex-direction: column;
+            animation: fadeIn 0.5s;
+            color: var(--text-color);
+        }
+        .app-screen.active { display: flex; }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
+
+        /*
+        =====================================================================
+        STATUS BAR
+        =====================================================================
+        */
+        .status-bar {
+            position: absolute;
+            top: 5px;
+            left: 10px;
+            right: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 20px;
+            z-index: 999;
+            color: var(--status-icon-color);
+            text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+        .status-bar .time { font-size: 16px; font-family: 'Press Start 2P', cursive; }
+        .battery {
+            width: 24px; height: 12px; border: 2px solid var(--status-icon-color);
+            border-radius: 3px; position: relative; padding: 1px;
+        }
+        .battery::after {
+            content: ''; position: absolute; right: -5px; top: 2px;
+            width: 3px; height: 6px; background: var(--status-icon-color);
+            border-radius: 0 1px 1px 0;
+        }
+        .battery-level { width: 75%; height: 100%; background: var(--status-icon-color); border-radius: 1px; }
+
+        /*
+        =====================================================================
+        HOME SCREEN
+        =====================================================================
+        */
+        #home-screen {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 15px;
+            gap: 20px;
+            justify-content: center;
+            align-content: flex-start;
+        }
+        .app-icon {
+            width: 70px;
+            text-align: center;
+            cursor: pointer;
+        }
+        .app-icon img {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            transition: transform 0.2s ease;
+            filter: var(--icon-filter);
+        }
+        .app-icon:active img { transform: scale(0.9); }
+        .app-icon span {
+            color: white; /* Changed for better visibility on wallpapers */
+            text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+            font-size: 14px;
+            margin-top: 5px;
+            display: block;
+            font-family: 'Press Start 2P', cursive;
+        }
+        
+        /* App Header */
+        .app-header {
+            text-align: center;
+            font-family: 'Press Start 2P', cursive;
+            padding-bottom: 5px;
+            margin: 0 10px;
+            border-bottom: 2px solid var(--text-color);
+            font-size: 16px;
+        }
+        .app-content {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+        /* Custom scrollbar */
+        .app-content::-webkit-scrollbar { width: 5px; }
+        .app-content::-webkit-scrollbar-track { background: transparent; }
+        .app-content::-webkit-scrollbar-thumb { background: var(--text-color); border-radius: 3px;}
+        
+        /*
+        =====================================================================
+        MESSAGES APP
+        =====================================================================
+        */
+        #messages-app .app-content { padding: 10px 5px; }
+        .chat-bubble {
+            max-width: 75%;
+            padding: 8px 12px;
+            border-radius: 18px;
+            margin-bottom: 8px;
+            font-size: 18px;
+            line-height: 1.4;
+            clear: both;
+            opacity: 0;
+            transform: scale(0.8);
+            animation: popIn 0.3s forwards;
+        }
+        @keyframes popIn { to { opacity: 1; transform: scale(1); } }
+
+        .chat-bubble.sent {
+            float: right;
+            background-color: var(--accent-color);
+            color: #fff;
+            border-bottom-right-radius: 4px;
+        }
+        .chat-bubble.received {
+            float: left;
+            background-color: #e5e5ea;
+            color: #000;
+            border-bottom-left-radius: 4px;
+        }
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            clear: both;
+            float: left;
+        }
+        .typing-indicator span {
+            height: 8px; width: 8px; background-color: #ccc;
+            border-radius: 50%; display: inline-block; margin: 0 1px;
+            animation: typing-bounce 1.2s infinite ease-in-out;
+        }
+        .typing-indicator span:nth-child(2) { animation-delay: -1.0s; }
+        .typing-indicator span:nth-child(3) { animation-delay: -0.8s; }
+        @keyframes typing-bounce {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-6px); }
+        }
+
+        /*
+        =====================================================================
+        MUSIC APP
+        =====================================================================
+        */
+        #music-app .app-content {
+            display: flex; flex-direction: column; justify-content: space-around;
+            background: linear-gradient(to bottom, #333, #111);
+            border-radius: 5px;
+        }
+        .cassette-player {
+            background: #a9a9a9;
+            border: 2px solid #555;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+        }
+        .cassette-window {
+            background: linear-gradient(45deg, rgba(255,255,255,0.2), rgba(255,255,255,0.05));
+            height: 80px;
+            border: 3px solid #777;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            display: flex; justify-content: space-around; align-items: center;
+        }
+        .reel {
+            width: 60px; height: 60px; background-image: radial-gradient(circle, #ddd 10%, #222 12%);
+            border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+        }
+        .cassette-player.playing .reel { animation: spin 2s linear infinite; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .music-info { text-align: center; color: #222; margin-bottom: 15px; }
+        #track-title { font-family: 'Press Start 2P'; font-size: 14px; background: #ddd; padding: 5px; border-radius: 3px; }
+        .music-controls { display: flex; justify-content: center; gap: 15px; }
+        .music-controls button {
+            background: #555; color: #fff; border: none; border-radius: 50%;
+            width: 50px; height: 50px; font-size: 24px; cursor: pointer;
+            display: flex; justify-content: center; align-items: center;
+            transition: background-color 0.2s;
+        }
+        .music-controls button:hover { background-color: var(--accent-color); }
+        #vault-btn { font-size: 18px !important; }
+
+        /* Vault Modal */
+        #vault-modal {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95); z-index: 100;
+            display: none; justify-content: center; align-items: center; flex-direction: column;
+            color: #0f0; padding: 20px; box-sizing: border-box;
+            backdrop-filter: blur(5px);
+        }
+        #vault-modal.active { display: flex; }
+        #vault-modal h3 { font-family: 'Press Start 2P'; }
+        #vault-modal input {
+            background: #111; border: 2px solid #0f0; color: #0f0;
+            text-align: center; font-size: 24px; width: 150px; margin-bottom: 15px;
+            font-family: 'VT323', monospace;
+        }
+        #vault-modal button {
+            background: #0f0; color: #000; font-family: 'Press Start 2P';
+            border: none; padding: 10px; cursor: pointer;
+        }
+        .vault-song-list { list-style: none; padding: 0; text-align: center; }
+        .vault-song-list li { padding: 5px; cursor: pointer; font-size: 20px; }
+        .vault-song-list li:hover { background: #0f0; color: #000; }
+        
+        /*
+        =====================================================================
+        SETTINGS APP
+        =====================================================================
+        */
+        #settings-app .app-content { background: rgba(255,255,255,0.1); border-radius: 5px; }
+        .setting-category { margin-bottom: 20px; }
+        .setting-category h3 {
+            font-family: 'Press Start 2P'; font-size: 14px; margin-bottom: 10px;
+            border-bottom: 1px dashed var(--text-color); padding-bottom: 5px;
+        }
+        .setting-options { display: flex; flex-wrap: wrap; gap: 10px; }
+        .setting-options button, .wallpaper-thumb {
+            font-family: 'VT323'; font-size: 18px; padding: 5px 10px;
+            background: var(--key-bg); color: var(--key-text);
+            border: 1px solid rgba(0,0,0,0.2); border-radius: 5px; cursor: pointer;
+        }
+        .wallpaper-thumb { width: 50px; height: 50px; background-size: cover; padding: 0;}
+        .setting-options button.active, .wallpaper-thumb.active {
+            box-shadow: 0 0 0 3px var(--accent-color);
+            transform: scale(1.1);
+        }
+
+        /*
+        =====================================================================
+        KEYPAD / DOCK
+        =====================================================================
+        */
+        .keypad {
+            background: var(--keypad-bg);
+            padding: 10px 20px;
+            border-radius: 0 0 35px 35px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .keypad button {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 30px;
+            height: 60px;
+            width: 60px;
+            background: var(--key-bg); color: var(--key-text);
+            border: none;
+            border-bottom: 4px solid rgba(0,0,0,0.4);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.1s ease;
+            display: flex; justify-content: center; align-items: center;
+        }
+        .keypad button:active {
+            background: var(--key-press-bg);
+            border-bottom-width: 1px;
+            transform: translateY(3px);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="burner-phone" id="burner-phone">
+        
+        <div class="screen-area">
+            <div class="screen-inner" id="screen-inner">
+                
+                <div class="status-bar">
+                    <span class="time" id="time">4:02 PM</span>
+                    <div class="battery">
+                        <div class="battery-level"></div>
+                    </div>
+                </div>
+
+                <div id="home-screen" class="app-screen active">
+                    </div>
+
+                <div id="messages-app" class="app-screen">
+                    <h2 class="app-header">Unknown Number</h2>
+                    <div class="app-content" id="chat-window"></div>
+                </div>
+                
+                <div id="music-app" class="app-screen">
+                    <div class="app-content">
+                        <div class="cassette-player" id="cassette-player">
+                            <div class="cassette-window">
+                                <div class="reel"></div>
+                                <div class="reel"></div>
+                            </div>
+                            <div class="music-info">
+                                <p id="track-title">Press Play</p>
+                            </div>
+                            <div class="music-controls">
+                                <button id="prev-track-btn" class="material-symbols-outlined">skip_previous</button>
+                                <button id="play-pause-btn" class="material-symbols-outlined">play_arrow</button>
+                                <button id="next-track-btn" class="material-symbols-outlined">skip_next</button>
+                                <button id="vault-btn" class="material-symbols-outlined">lock</button>
+                            </div>
+                        </div>
+                    </div>
+                     <div id="vault-modal">
+                        </div>
+                </div>
+                
+                <div id="settings-app" class="app-screen">
+                    <h2 class="app-header">Personalize</h2>
+                    <div class="app-content">
+                        <div class="setting-category">
+                            <h3>Theme</h3>
+                            <div class="setting-options" id="theme-options"></div>
+                        </div>
+                        <div class="setting-category">
+                            <h3>Wallpaper</h3>
+                            <div class="setting-options" id="wallpaper-options"></div>
+                        </div>
+                        <div class="setting-category">
+                            <h3>Icon Pack</h3>
+                            <div class="setting-options" id="icon-pack-options"></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="keypad">
+            <button id="home-btn" class="material-symbols-outlined">home</button>
+        </div>
+
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+        // =====================================================================
+        // CONFIG & DATA --- EDIT YOUR CONTENT HERE!
+        // =====================================================================
+        
+        const apps = [
+            { id: 'messages-app', name: 'Messages', icon: 'https://i.ibb.co/6y402zT/messages-icon-default.png', icon_alt: 'https://i.ibb.co/hK8bQ5Q/messages-icon-alt.png'},
+            { id: 'music-app', name: 'Music', icon: 'https://i.ibb.co/N1fXWd1/music-icon-default.png', icon_alt: 'https://i.ibb.co/1MjWpXg/music-icon-alt.png' },
+            { id: 'settings-app', name: 'Settings', icon: 'https://i.ibb.co/2Z58xX2/settings-icon-default.png', icon_alt: 'https://i.ibb.co/gPScgG5/settings-icon-alt.png' }
+        ];
+
+        // The pre-scripted conversation for the Messages app
+        const chatScript = [
+            { sender: 'received', text: "Hey, saw your post about Fall.", delay: 1500 },
+            { sender: 'sent', text: "Oh yeah? Finally coming around to it haha", delay: 2000 },
+            { sender: 'received', text: "For real! The vibe is unmatched. Been listening to that 'Slow Your Roll' track, fits perfectly.", delay: 2500 },
+            { sender: 'received', text: "The quality on that one is insane, man. Keep it up.", delay: 1000 },
+            { sender: 'sent', text: "Appreciate that! Means a lot. Just trying to get better with each one.", delay: 2000 },
+            { sender: 'received', text: "I can tell. You find that balance you were looking for?", delay: 3000 },
+            { sender: 'sent', text: "Still working on it. Realized I just gotta make the time, not wait for it.", delay: 2500 },
+        ];
+
+        // The public playlist for the Music app
+        const musicPlaylist = [
+            { title: "Retro Beat", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" },
+            { title: "Chill Groove", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" },
+            { title: "Synthwave Dreams", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3" }
+        ];
+
+        // The hidden playlist in the Vault
+        const vaultPlaylist = [
+            { title: "UNRELEASED_01", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3" },
+            { title: "VAULT_DEMO", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3" }
+        ];
+
+        // The wallpapers for the Settings app
+        const wallpapers = [
+            'https://www.transparenttextures.com/patterns/az-subtle.png',
+            'https://i.pinimg.com/originals/a1/59/83/a15983f43c83979852539e8334ac13c8.gif',
+            'https://www.transparenttextures.com/patterns/cubes.png',
+            'https://www.transparenttextures.com/patterns/stardust.png'
+        ];
+        
+        const VAULT_PASSWORD = '1337'; // Change the secret password here
+
+        // =====================================================================
+        // DOM ELEMENT REFERENCES
+        // =====================================================================
+        const phone = document.getElementById('burner-phone');
+        const screenInner = document.getElementById('screen-inner');
+        const timeDisplay = document.getElementById('time');
+        const homeScreen = document.getElementById('home-screen');
+        const allAppScreens = document.querySelectorAll('.app-screen');
+        const homeBtn = document.getElementById('home-btn');
+
+        // =====================================================================
+        // STATE & CORE LOGIC
+        // =====================================================================
+        let currentApp = 'home-screen';
+        let audioPlayer = new Audio();
+        let currentTrackIndex = 0;
+        let isPlaying = false;
+        
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        function playSound(type) {
+            if (audioContext.state === 'suspended') audioContext.resume();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            gainNode.gain.setValueAtTime(0.08, audioContext.currentTime);
+            
+            if (type === 'click') {
+                oscillator.type = 'square';
+                oscillator.frequency.setValueAtTime(880, audioContext.currentTime);
+            } else if (type === 'open') {
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(440, audioContext.currentTime);
+                oscillator.frequency.exponentialRampToValueAtTime(880, audioContext.currentTime + 0.1);
+            } else if (type === 'close' || type === 'home') {
+                 oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(880, audioContext.currentTime);
+                oscillator.frequency.exponentialRampToValueAtTime(440, audioContext.currentTime + 0.1);
+            } else if (type === 'error') {
+                oscillator.type = 'sawtooth';
+                oscillator.frequency.setValueAtTime(150, audioContext.currentTime);
+            }
+            
+            gainNode.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + 0.2);
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.2);
+        }
+
+        function navigateTo(appId) {
+            if (currentApp === appId) return;
+            playSound('open');
+            
+            const targetScreen = document.getElementById(appId);
+            if (!targetScreen) return;
+
+            allAppScreens.forEach(screen => screen.classList.remove('active'));
+            targetScreen.classList.add('active');
+            currentApp = appId;
+
+            if (appId === 'messages-app') initMessages();
+        }
+
+        function goHome() {
+            if (currentApp === 'home-screen') return;
+            playSound('home');
+            allAppScreens.forEach(screen => screen.classList.remove('active'));
+            homeScreen.classList.add('active');
+            currentApp = 'home-screen';
+        }
+        
+        homeBtn.addEventListener('click', goHome);
+
+        // =====================================================================
+        // APP INITIALIZATION & LOGIC
+        // =====================================================================
+
+        function initHomeScreen() {
+            homeScreen.innerHTML = '';
+            apps.forEach(app => {
+                const iconEl = document.createElement('div');
+                iconEl.className = 'app-icon';
+                iconEl.innerHTML = `
+                    <img src="${app.icon}" data-default-icon="${app.icon}" data-alt-icon="${app.icon_alt}" alt="${app.name} icon">
+                    <span>${app.name}</span>
+                `;
+                iconEl.addEventListener('click', () => navigateTo(app.id));
+                homeScreen.appendChild(iconEl);
+            });
+        }
+        
+        function initMessages() {
+            const chatWindow = document.getElementById('chat-window');
+            if (chatWindow.dataset.initialized) return;
+            chatWindow.innerHTML = '';
+            chatWindow.dataset.initialized = 'true';
+            
+            let messageIndex = 0;
+            
+            function showNextMessage() {
+                if (messageIndex >= chatScript.length) {
+                    chatWindow.querySelector('.typing-indicator')?.remove();
+                    return;
+                }
+                
+                const message = chatScript[messageIndex];
+                
+                if (message.sender === 'received') {
+                    const typingIndicator = document.createElement('div');
+                    typingIndicator.className = 'typing-indicator';
+                    typingIndicator.innerHTML = '<span></span><span></span><span></span>';
+                    chatWindow.appendChild(typingIndicator);
+                    chatWindow.scrollTop = chatWindow.scrollHeight;
+                }
+                
+                setTimeout(() => {
+                    chatWindow.querySelector('.typing-indicator')?.remove();
+                    const bubble = document.createElement('div');
+                    bubble.className = `chat-bubble ${message.sender}`;
+                    bubble.textContent = message.text;
+                    chatWindow.appendChild(bubble);
+                    chatWindow.scrollTop = chatWindow.scrollHeight;
+                    
+                    messageIndex++;
+                    showNextMessage();
+                }, message.delay);
+            }
+            showNextMessage();
+        }
+        
+        function initMusic() {
+            const playPauseBtn = document.getElementById('play-pause-btn');
+            const nextBtn = document.getElementById('next-track-btn');
+            const prevBtn = document.getElementById('prev-track-btn');
+            const trackTitle = document.getElementById('track-title');
+            const cassettePlayer = document.getElementById('cassette-player');
+
+            function loadTrack(playlist, index) {
+                currentTrackIndex = index;
+                audioPlayer.src = playlist[index].src;
+                trackTitle.textContent = playlist[index].title;
+                if(isPlaying) audioPlayer.play();
+            }
+
+            function togglePlayPause() {
+                playSound('click');
+                if (isPlaying) {
+                    audioPlayer.pause();
+                    playPauseBtn.textContent = 'play_arrow';
+                    cassettePlayer.classList.remove('playing');
+                } else {
+                    if (!audioPlayer.src) { // Load first song if none is loaded
+                        loadTrack(musicPlaylist, 0);
+                    }
+                    audioPlayer.play();
+                    playPauseBtn.textContent = 'pause';
+                    cassettePlayer.classList.add('playing');
+                }
+                isPlaying = !isPlaying;
+            }
+
+            playPauseBtn.addEventListener('click', togglePlayPause);
+            nextBtn.addEventListener('click', () => {
+                let newIndex = (currentTrackIndex + 1) % musicPlaylist.length;
+                loadTrack(musicPlaylist, newIndex);
+            });
+             prevBtn.addEventListener('click', () => {
+                let newIndex = (currentTrackIndex - 1 + musicPlaylist.length) % musicPlaylist.length;
+                loadTrack(musicPlaylist, newIndex);
+            });
+            audioPlayer.addEventListener('ended', () => {
+                 let newIndex = (currentTrackIndex + 1) % musicPlaylist.length;
+                loadTrack(musicPlaylist, newIndex);
+            });
+            
+            initVault(loadTrack);
+        }
+
+        function initVault(loadTrackCallback) {
+            const vaultBtn = document.getElementById('vault-btn');
+            const vaultModal = document.getElementById('vault-modal');
+            let unlocked = false;
+
+            vaultBtn.addEventListener('click', () => {
+                playSound('click');
+                vaultModal.classList.add('active');
+                if (!unlocked) {
+                    vaultModal.innerHTML = `
+                        <h3>ACCESS VAULT</h3>
+                        <input type="password" id="vault-password" placeholder="CODE">
+                        <button id="vault-enter-btn">ENTER</button>
+                    `;
+                    document.getElementById('vault-enter-btn').addEventListener('click', () => {
+                        const pass = document.getElementById('vault-password').value;
+                        if (pass === VAULT_PASSWORD) {
+                            playSound('open');
+                            unlocked = true;
+                            showVaultContent(loadTrackCallback);
+                        } else {
+                            playSound('error');
+                            phone.classList.add('shake');
+                            setTimeout(()=> phone.classList.remove('shake'), 300);
+                            document.getElementById('vault-password').value = '';
+                        }
+                    });
+                } else {
+                    showVaultContent(loadTrackCallback);
+                }
+            });
+            
+            vaultModal.addEventListener('click', (e) => {
+                if(e.target === vaultModal) vaultModal.classList.remove('active');
+            });
+        }
+
+        function showVaultContent(loadTrackCallback) {
+             const vaultModal = document.getElementById('vault-modal');
+             let songListHTML = vaultPlaylist.map((song, index) => `<li data-index="${index}">${song.title}</li>`).join('');
+             vaultModal.innerHTML = `
+                <h3>UNRELEASED TRACKS</h3>
+                <ul class="vault-song-list">${songListHTML}</ul>
+                <small>(Click outside to close)</small>
+             `;
+             vaultModal.querySelectorAll('.vault-song-list li').forEach(item => {
+                item.addEventListener('click', (e) => {
+                    const index = parseInt(e.target.dataset.index);
+                    loadTrackCallback(vaultPlaylist, index);
+                    vaultModal.classList.remove('active');
+                });
+             });
+        }
+
+        function initSettings() {
+            const themeOptions = document.getElementById('theme-options');
+            const themes = [
+                { name: 'Default', class: '' },
+                { name: 'Night', class: 'theme-night' },
+                { name: 'Galaxy', class: 'theme-galaxy' },
+                { name: 'Cassette', class: 'theme-cassette' }
+            ];
+            themes.forEach(theme => {
+                const btn = document.createElement('button');
+                btn.textContent = theme.name;
+                btn.onclick = () => {
+                    playSound('click');
+                    phone.className = 'burner-phone';
+                    if (theme.class) phone.classList.add(theme.class);
+                    updateActiveButton(themeOptions, btn);
+                };
+                themeOptions.appendChild(btn);
+            });
+            
+            const wallpaperOptions = document.getElementById('wallpaper-options');
+             wallpapers.forEach(url => {
+                const thumb = document.createElement('div');
+                thumb.className = 'wallpaper-thumb';
+                thumb.style.backgroundImage = `url(${url})`;
+                thumb.onclick = () => {
+                    playSound('click');
+                    screenInner.style.backgroundImage = `url(${url})`;
+                    updateActiveButton(wallpaperOptions, thumb);
+                };
+                wallpaperOptions.appendChild(thumb);
+            });
+
+            const iconOptions = document.getElementById('icon-pack-options');
+            const iconPacks = ['Default', 'Artwork'];
+            iconPacks.forEach(packName => {
+                const btn = document.createElement('button');
+                btn.textContent = packName;
+                btn.onclick = () => {
+                    playSound('click');
+                    homeScreen.querySelectorAll('.app-icon img').forEach(img => {
+                       img.src = packName === 'Artwork' ? img.dataset.altIcon : img.dataset.defaultIcon;
+                    });
+                    updateActiveButton(iconOptions, btn);
+                };
+                iconOptions.appendChild(btn);
+            });
+
+            // Set initial active buttons
+            updateActiveButton(themeOptions, themeOptions.firstChild);
+            updateActiveButton(wallpaperOptions, wallpaperOptions.firstChild);
+            updateActiveButton(iconOptions, iconOptions.firstChild);
+        }
+        
+        function updateActiveButton(container, activeBtn) {
+            container.querySelectorAll('.active').forEach(el => el.classList.remove('active'));
+            activeBtn.classList.add('active');
+        }
+
+        // =====================================================================
+        // GLOBAL INITIALIZATION
+        // =====================================================================
+        function init() {
+            timeDisplay.textContent = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+            setInterval(() => {
+                timeDisplay.textContent = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+            }, 1000);
+
+            initHomeScreen();
+            initMusic();
+            initSettings();
+        }
+
+        init();
+    });
+    </script>
+</body>
+</html>
